@@ -1,0 +1,42 @@
+# Python caches and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local environments, credentials, and editor state
+.venv/
+venv/
+.env
+.env.*
+.idea/
+.vscode/
+
+# Runtime caches and generated outputs
+.render_cache/
+cache/
+logs/
+outputs/
+runs/
+results/
+*.log
+*.jsonl
+
+# Medical data and model assets must never enter source control
+*.nii
+*.nii.gz
+*.dcm
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Transfer archives and operating-system metadata
+*.tar
+*.tar.gz
+*.zip
+.DS_Store
+Thumbs.db

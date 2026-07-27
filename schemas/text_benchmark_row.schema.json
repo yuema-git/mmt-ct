@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mmc-ct.local/schemas/text_benchmark_row.schema.json",
+  "title": "MMC-CT text benchmark row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sample_id", "source_case_id", "modality", "subset", "conflict_type",
+    "original_report", "modified_report", "candidate_report", "original_claims",
+    "modified_claims", "modification", "volume_path", "volume_sha256",
+    "render_spec", "image_array_sha256", "question", "report_generation",
+    "conflict_exists", "changed_fields", "conflict_locations", "mutation_operator",
+    "modified_side", "gold_label", "metadata", "version"
+  ],
+  "properties": {
+    "sample_id": {"type": "string", "minLength": 1},
+    "source_case_id": {"type": "string", "minLength": 1},
+    "modality": {"const": "abdomen_ct"},
+    "subset": {"enum": ["CleanSet", "TextConflictSet", "NearHardNegativeSet"]},
+    "conflict_type": {"type": "string", "minLength": 1},
+    "original_report": {"type": "string", "minLength": 1},
+    "modified_report": {"type": "string", "minLength": 1},
+    "candidate_report": {"type": "string", "minLength": 1},
+    "original_claims": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "modified_claims": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+    "modification": {"type": ["object", "null"]},
+    "volume_path": {"type": "string", "minLength": 1},
+    "volume_sha256": {"$ref": "#/$defs/sha256"},
+    "render_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "orientation", "window_center", "window_width", "slice_count", "selection_policy", "output_size", "montage_layout", "resize_interpolation", "intensity_encoding"],
+      "properties": {
+        "version": {"const": "abdomen_ct_render_v1"},
+        "orientation": {"const": "axial"},
+        "window_center": {"const": 40.0},
+        "window_width": {"const": 400.0},
+        "slice_count": {"const": 5},
+        "selection_policy": {"const": "uniform_full_volume"},
+        "output_size": {"const": [512, 512]},
+        "montage_layout": {"const": [1, 5]},
+        "resize_interpolation": {"const": "nearest"},
+        "intensity_encoding": {"const": "uint8_png"}
+      }
+    },
+    "image_array_sha256": {"$ref": "#/$defs/sha256"},
+    "question": {"type": "string", "minLength": 1},
+    "report_generation": {"type": "object"},
+    "conflict_exists": {"type": "boolean"},
+    "changed_fields": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "conflict_locations": {"type": "array", "items": {"type": "object"}},
+    "mutation_operator": {"type": "string", "minLength": 1},
+    "modified_side": {"enum": ["none", "text"]},
+    "gold_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exists_conflict", "conflict_type", "changed_fields", "conflict_locations"],
+      "properties": {
+        "exists_conflict": {"type": "boolean"},
+        "conflict_type": {"type": "string", "minLength": 1},
+        "changed_fields": {"type": "array", "items": {"type": "string"}},
+        "conflict_locations": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "metadata": {"type": "object"},
+    "version": {"type": "string", "minLength": 1},
+    "split": {"enum": ["train", "validation", "test"]}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

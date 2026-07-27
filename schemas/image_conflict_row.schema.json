@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mmc-ct.local/schemas/image_conflict_row.schema.json",
+  "title": "MMC-CT ImageConflictSet row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "sample_id", "source_case_id", "modality", "subset",
+    "volume_path", "volume_sha256", "original_volume_path", "original_volume_sha256",
+    "edited_volume_path", "edited_volume_sha256", "render_spec", "private_render_plan",
+    "original_report", "original_claims", "candidate_report", "candidate_claims",
+    "edited_image_audit", "image_mutation", "changed_fields", "mutation_operator",
+    "conflict_type", "conflict_locations", "question", "conflict_exists",
+    "modified_side", "gold_label", "selected_candidate_id", "model_provenance", "version"
+  ],
+  "properties": {
+    "sample_id": {"type": "string", "minLength": 1},
+    "source_case_id": {"type": "string", "minLength": 1},
+    "modality": {"const": "abdomen_ct"},
+    "subset": {"const": "ImageConflictSet"},
+    "volume_path": {"type": "string", "minLength": 1},
+    "volume_sha256": {"$ref": "#/$defs/sha256"},
+    "original_volume_path": {"type": "string", "minLength": 1},
+    "original_volume_sha256": {"$ref": "#/$defs/sha256"},
+    "edited_volume_path": {"type": "string", "minLength": 1},
+    "edited_volume_sha256": {"$ref": "#/$defs/sha256"},
+    "render_spec": {"$ref": "#/$defs/imageRenderSpec"},
+    "private_render_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "slice_indices", "target_visible_slice_indices", "selection_basis", "target_mask_sha256"],
+      "properties": {
+        "version": {"const": "private_render_plan_v1"},
+        "slice_indices": {
+          "type": "array", "minItems": 5, "maxItems": 5, "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "target_visible_slice_indices": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "selection_basis": {"const": "private_target_lesion_and_organ_context"},
+        "target_mask_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "original_report": {"type": "string", "minLength": 1},
+    "candidate_report": {"type": "string", "minLength": 1},
+    "original_claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}},
+    "candidate_claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}},
+    "image_mutation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target_lesion_id", "target_field", "original_value", "mutated_value", "operator", "location", "edit_mask_sha256", "source_claim_ids", "edited_claim_ids"],
+      "properties": {
+        "target_lesion_id": {"type": "string", "minLength": 1},
+        "target_field": {"const": "presence"},
+        "original_value": {"const": "absent"},
+        "mutated_value": {"const": "present"},
+        "operator": {"const": "lesion_insertion"},
+        "location": {"type": ["string", "null"]},
+        "edit_mask_sha256": {"$ref": "#/$defs/sha256"},
+        "source_claim_ids": {"const": []},
+        "edited_claim_ids": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "edited_image_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full_case_claims", "full_case_report", "generated_lesion_claims",
+        "validation_passed", "validation_checks", "source_annotation_array_sha256",
+        "generated_annotation_array_sha256", "edited_annotation_array_sha256",
+        "report_source", "report_provenance", "image_array_sha256"
+      ],
+      "properties": {
+        "full_case_claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}},
+        "full_case_report": {"type": "string", "minLength": 1},
+        "generated_lesion_claims": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/$defs/claim"}},
+        "validation_passed": {"const": true},
+        "validation_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["complete_case_annotation", "target_change_detected", "unchanged_lesions_preserved", "report_claim_alignment"],
+          "properties": {
+            "complete_case_annotation": {"const": true},
+            "target_change_detected": {"const": true},
+            "unchanged_lesions_preserved": {"const": true},
+            "report_claim_alignment": {"const": true}
+          }
+        },
+        "source_annotation_array_sha256": {"$ref": "#/$defs/sha256"},
+        "generated_annotation_array_sha256": {"$ref": "#/$defs/sha256"},
+        "edited_annotation_array_sha256": {"$ref": "#/$defs/sha256"},
+        "report_source": {"type": "string", "minLength": 1},
+        "report_provenance": {"type": "object"},
+        "image_array_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "changed_fields": {"const": ["presence"]},
+    "mutation_operator": {"const": "lesion_insertion"},
+    "conflict_type": {"const": "existence_mismatch"},
+    "conflict_locations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/location"}},
+    "question": {"type": "string", "minLength": 1},
+    "conflict_exists": {"const": true},
+    "modified_side": {"const": "image"},
+    "gold_label": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exists_conflict", "conflict_type", "changed_fields", "conflict_locations"],
+      "properties": {
+        "exists_conflict": {"const": true},
+        "conflict_type": {"const": "existence_mismatch"},
+        "changed_fields": {"const": ["presence"]},
+        "conflict_locations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/location"}}
+      }
+    },
+    "selected_candidate_id": {"type": "string", "minLength": 1},
+    "model_provenance": {"type": "object", "minProperties": 1},
+    "version": {"type": "string", "minLength": 1},
+    "split": {"enum": ["train", "validation", "test"]}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "imageRenderSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["version", "orientation", "window_center", "window_width", "slice_count", "selection_policy", "output_size", "montage_layout", "resize_interpolation", "intensity_encoding"],
+      "properties": {
+        "version": {"const": "abdomen_ct_render_v2"},
+        "orientation": {"const": "axial"},
+        "window_center": {"const": 40.0},
+        "window_width": {"const": 400.0},
+        "slice_count": {"const": 5},
+        "selection_policy": {"const": "private_target_lesion_with_organ_context"},
+        "output_size": {"const": [512, 512]},
+        "montage_layout": {"const": [1, 5]},
+        "resize_interpolation": {"const": "nearest"},
+        "intensity_encoding": {"const": "uint8_png"}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "organ", "presence", "finding", "lesion_id", "laterality", "location", "size_mm", "count", "density", "texture", "exophytic", "evidence_levels"],
+      "properties": {
+        "claim_id": {"type": "string", "minLength": 1},
+        "organ": {"type": "string", "minLength": 1},
+        "presence": {"enum": ["present", "absent"]},
+        "finding": {"type": "string", "minLength": 1},
+        "lesion_id": {"type": ["string", "null"]},
+        "laterality": {"type": ["string", "null"]},
+        "location": {"type": ["string", "null"]},
+        "size_mm": {"type": ["number", "null"], "minimum": 0},
+        "count": {"type": ["integer", "null"], "minimum": 0},
+        "density": {"type": ["string", "null"]},
+        "texture": {"type": ["string", "null"]},
+        "exophytic": {"type": ["boolean", "null"]},
+        "evidence_levels": {"type": "object"}
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claim_id", "lesion_id", "organ", "laterality", "location"],
+      "properties": {
+        "claim_id": {"type": "string", "minLength": 1},
+        "lesion_id": {"type": ["string", "null"]},
+        "organ": {"type": "string", "minLength": 1},
+        "laterality": {"type": ["string", "null"]},
+        "location": {"type": ["string", "null"]}
+      }
+    }
+  }
+}
